@@ -45,6 +45,7 @@ public struct Config: Sendable, Equatable {
         public enum When: String, Sendable, CaseIterable {
             case always
             case noWindows
+            case multipleDisplays
         }
 
         /// An exact bundle id, or a prefix when it ends with `*`.
@@ -100,18 +101,22 @@ private struct BundleIdPattern: Sendable {
 
 /// Built once per config, so a key press only compares lowercased strings.
 public struct ExclusionMatcher: Sendable {
-    /// An app with windows is excluded only by `always` rules, one without by any rule, so each check is
-    /// one match.
     private let withWindows: BundleIdMatcher
     private let withoutWindows: BundleIdMatcher
+    private let withMultipleDisplays: BundleIdMatcher
 
     public init(_ exclusions: [Config.Exclusion]) {
-        withWindows = BundleIdMatcher(exclusions.filter { $0.when == .always }.map(\.bundleId))
-        withoutWindows = BundleIdMatcher(exclusions.map(\.bundleId))
+        func matcher(_ when: Config.Exclusion.When...) -> BundleIdMatcher {
+            BundleIdMatcher(exclusions.filter { when.contains($0.when) }.map(\.bundleId))
+        }
+        withWindows = matcher(.always)
+        withoutWindows = matcher(.always, .noWindows)
+        withMultipleDisplays = matcher(.multipleDisplays)
     }
 
-    public func isExcluded(bundleId: String?, hasWindows: Bool) -> Bool {
+    public func isExcluded(bundleId: String?, hasWindows: Bool, displayCount: Int) -> Bool {
         (hasWindows ? withWindows : withoutWindows).matches(bundleId)
+            || displayCount > 1 && withMultipleDisplays.matches(bundleId)
     }
 }
 
@@ -298,6 +303,7 @@ extension Config {
         let examples = [
             "    // \"com.example.App\",",
             "    // { bundleId: \"com.apple.finder\", when: \"noWindows\" },",
+            "    // { bundleId: \"com.apple.MobileSMS\", when: \"multipleDisplays\" },",
         ]
         let groupLines = displayGroups.map { group in
             let match = group.rules.map { rule in
@@ -352,7 +358,8 @@ extension Config {
           selectOnHover: \(selectOnHover),
 
           // Apps to leave out, by bundle id. A trailing * matches a prefix.
-          // "when" is "always" (the default) or "noWindows".
+          // "when" is "always" (the default), "noWindows", or "multipleDisplays" for only while two or
+          // more displays are connected.
           exclude: [
         \((rules.isEmpty ? examples : rules).joined(separator: "\n"))
           ],

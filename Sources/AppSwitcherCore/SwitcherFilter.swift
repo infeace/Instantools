@@ -14,7 +14,7 @@ public enum SwitcherFilter {
         var trailing: [SwitcherEntry] = []
         for app in snapshot.apps {
             let windows = windowsByPid[app.pid] ?? []
-            if exclusions.isExcluded(bundleId: app.bundleId, hasWindows: !windows.isEmpty) { continue }
+            if exclusions.isExcluded(bundleId: app.bundleId, hasWindows: !windows.isEmpty, displayCount: displays.count) { continue }
 
             func entry(_ windowId: UInt32?) -> SwitcherEntry {
                 SwitcherEntry(pid: app.pid, name: app.name, windowId: windowId, key: appKeys.key(for: app.bundleId))

@@ -59,6 +59,7 @@ enum SettingsSnapshot {
                 $0.exclude = [
                     .init(bundleId: "com.apple.finder", when: .noWindows),
                     .init(bundleId: "com.apple.Safari"),
+                    .init(bundleId: "com.apple.MobileSMS", when: .multipleDisplays),
                     .init(bundleId: "com.parallels.*"),
                     .init(bundleId: "com.example.Missing"),
                 ]
