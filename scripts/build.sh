@@ -86,8 +86,11 @@ retire_old_apps() {
     done
 }
 
-swift build -c "$config"
-bin_dir="$(swift build -c "$config" --show-bin-path)"
+source scripts/toolchain.sh
+# Spelled out for macOS's own bash 3.2, where an empty array counts as unset.
+build=(swift build ${swift_flags[@]+"${swift_flags[@]}"} -c "$config")
+"${build[@]}"
+bin_dir="$("${build[@]}" --show-bin-path)"
 
 app=build/Instantools.app
 stop_running "$PWD/$app"

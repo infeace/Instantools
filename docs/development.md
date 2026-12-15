@@ -14,11 +14,12 @@ Instantools is one host process plus one process per tool.
 ## Develop
 
 ```bash
-swift build                  # compile
 scripts/test.sh              # unit tests
 scripts/build.sh             # signed build/Instantools.app (--debug, --install, --run)
 swift scripts/make-icon.swift  # redraw the app and tool icons into Resources
 ```
+
+`scripts/toolchain.sh` picks the SDK and build system for both scripts. The command line tools for Xcode 27 cannot build SwiftUI against the macOS 27 SDK, so it uses the macOS 26 one that comes with them, and it falls back to Swift's older build system when the default one does not start. With Xcode selected it changes nothing.
 
 Settings panes and the welcome steps render to PNG without Screen Recording permission and without starting any tool, for checking UI changes:
 
