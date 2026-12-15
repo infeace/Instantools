@@ -14,8 +14,12 @@ concurrency:
 
 jobs:
   test:
-    # Pinned rather than macos-latest: Settings builds against the macOS 26 SDK.
-    runs-on: macos-26
+    # Pinned rather than macos-latest, to build Settings against both the macOS 26 and the macOS 27 SDK.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, xcode-27]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
