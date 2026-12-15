@@ -27,6 +27,9 @@ final class AppSwitcherDelegate: NSObject, NSApplicationDelegate {
     )
     private var handlesCmdTab = false
     private var passThrough = BundleIdMatcher([])
+    /// Kept because an observation does not retain what it observes, and AppKit crashes when it reports a change
+    /// to a freed app.
+    private lazy var host = NSRunningApplication(processIdentifier: getppid())
     private var hostObservation: NSKeyValueObservation?
     private lazy var channel = ToolChannel { [unowned self] in ToolMessage(appSwitcher: status()) }
 
@@ -111,7 +114,7 @@ final class AppSwitcherDelegate: NSObject, NSApplicationDelegate {
     /// The host becomes a regular app while its Settings window is open, which no workspace notification
     /// reports, so the list follows its activation policy directly.
     private func observeHost() {
-        hostObservation = NSRunningApplication(processIdentifier: getppid())?.observe(\.activationPolicy) { [weak self] _, _ in
+        hostObservation = host?.observe(\.activationPolicy) { [weak self] _, _ in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated { self?.tracker.reload() }
             }
