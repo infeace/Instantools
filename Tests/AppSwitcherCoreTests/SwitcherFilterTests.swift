@@ -50,6 +50,21 @@ struct SwitcherFilterTests {
         #expect(pids(SwitcherFilter.entries(for: snapshot, windowlessApps: config.windowlessApps, exclusions: ExclusionMatcher(config.exclude), displays: displays, targets: nil)) == [3])
     }
 
+    /// Unplugging the second display lists the app again, also while its window has not moved over yet.
+    @Test func multipleDisplaysExclusionEndsWithOneDisplay() {
+        let exclusions = ExclusionMatcher([.init(bundleId: "com.chat", when: .multipleDisplays)])
+        func listed(_ snapshot: Snapshot, on displays: [Display]) -> [Int32] {
+            pids(SwitcherFilter.entries(for: snapshot, windowlessApps: .show, exclusions: exclusions, displays: displays, targets: nil))
+        }
+        let apps = [app(1), app(2, "com.chat")]
+        let docked = Snapshot(apps: apps, windows: [WindowRecord(id: 10, pid: 1, frame: left), WindowRecord(id: 20, pid: 2, frame: right)])
+        #expect(listed(docked, on: displays) == [1])
+        let unplugged = Snapshot(apps: apps, windows: [WindowRecord(id: 10, pid: 1, frame: left)], lastDisplayByPid: [1: 1, 2: 2])
+        #expect(listed(unplugged, on: [displays[0]]) == [1, 2])
+        let moved = Snapshot(apps: apps, windows: [WindowRecord(id: 10, pid: 1, frame: left), WindowRecord(id: 20, pid: 2, frame: left)])
+        #expect(listed(moved, on: [displays[0]]) == [1, 2])
+    }
+
     @Test func mouseDisplayScopeUsesWindowsOnThatDisplay() {
         let snapshot = Snapshot(
             apps: [app(1), app(2), app(3)],

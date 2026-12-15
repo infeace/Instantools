@@ -17,7 +17,7 @@ struct ExclusionsPane: View {
                 if !model.altTabRulesToImport.isEmpty { altTabImport }
                 SettingsCard(
                     title: "Excluded apps",
-                    footer: "\"When it has no windows\" leaves an app out only while none of its windows are open, which suits apps like Finder."
+                    footer: "\"When it has no windows\" leaves an app out only while none of its windows are open, which suits apps like Finder. \"With 2 or more monitors\" suits an app you keep in view on a second monitor: Cmd+Tab lists it again once only one is left."
                 ) {
                     if rules.isEmpty { EmptyRow(text: "No excluded apps yet.") }
                     DividedRows(rules, id: \.bundleId) { rule in
@@ -135,6 +135,7 @@ private struct ExclusionRow: View {
                 Picker("Exclude \(info.name)", selection: when) {
                     Text("Always").tag(Config.Exclusion.When.always)
                     Text("When it has no windows").tag(Config.Exclusion.When.noWindows)
+                    Text("With 2 or more monitors").tag(Config.Exclusion.When.multipleDisplays)
                 }
                 .labelsHidden()
                 .fixedSize()

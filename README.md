@@ -33,7 +33,7 @@ An app switcher drawn in time for the next display frame, with the control macOS
 
 - **Monitor aware.** List apps from every monitor, the one under the mouse, the one you are working on, or a group such as "external".
 - **Straight to an app.** Bind a key to an app, then Cmd+Tab and that key goes right to it, or opens it.
-- **Yours to shape.** Exclude apps, let virtual machines keep Cmd+Tab, and pick whether pointing selects an app or only a click does.
+- **Yours to shape.** Exclude apps, always or only while a second monitor is connected, let virtual machines keep Cmd+Tab, and pick whether pointing selects an app or only a click does.
 - **Safe.** Native Cmd+Tab comes back whenever InstantTab is turned off, quits, hangs or crashes.
 
 In the switcher, Tab, Shift+Tab and the arrows move, Up and Down open App Exposé, Q and H quit or hide, and Esc cancels.

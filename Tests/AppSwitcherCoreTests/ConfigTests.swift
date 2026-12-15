@@ -24,6 +24,7 @@ struct ConfigTests {
         config.exclude = [
             .init(bundleId: "com.apple.finder", when: .noWindows),
             .init(bundleId: "com.parallels.*"),
+            .init(bundleId: "com.chat", when: .multipleDisplays),
             .init(bundleId: "odd\"id\\with/escapes"),
         ]
         config.displayGroups = [
@@ -81,7 +82,7 @@ struct ConfigTests {
         let parsed = try parse("""
         {
           showDelayMs: 0, scope: "mouseDisplay", windowlessApps: "end", iconSize: 64, selectOnHover: false,
-          exclude: ["com.a", { bundleId: "com.b", when: "noWindows" }],
+          exclude: ["com.a", { bundleId: "com.b", when: "noWindows" }, { bundleId: "com.c", when: "multipleDisplays" }],
         }
         """)
         #expect(parsed.config.showDelayMs == 0)
@@ -92,6 +93,7 @@ struct ConfigTests {
         #expect(parsed.config.exclude == [
             .init(bundleId: "com.a"),
             .init(bundleId: "com.b", when: .noWindows),
+            .init(bundleId: "com.c", when: .multipleDisplays),
         ])
     }
 
@@ -149,12 +151,24 @@ struct ConfigTests {
             .init(bundleId: "com.apple.finder", when: .noWindows),
         ]
         let matcher = ExclusionMatcher(config.exclude)
-        #expect(matcher.isExcluded(bundleId: "com.parallels.desktop", hasWindows: true))
-        #expect(!matcher.isExcluded(bundleId: "com.parallel", hasWindows: true))
-        #expect(matcher.isExcluded(bundleId: "com.apple.finder", hasWindows: false))
-        #expect(!matcher.isExcluded(bundleId: "com.apple.finder", hasWindows: true))
-        #expect(!matcher.isExcluded(bundleId: nil, hasWindows: false))
-        #expect(matcher.isExcluded(bundleId: "com.Apple.Finder", hasWindows: false))
-        #expect(matcher.isExcluded(bundleId: "COM.PARALLELS.desktop", hasWindows: true))
+        #expect(matcher.isExcluded(bundleId: "com.parallels.desktop", hasWindows: true, displayCount: 2))
+        #expect(!matcher.isExcluded(bundleId: "com.parallel", hasWindows: true, displayCount: 2))
+        #expect(matcher.isExcluded(bundleId: "com.apple.finder", hasWindows: false, displayCount: 2))
+        #expect(!matcher.isExcluded(bundleId: "com.apple.finder", hasWindows: true, displayCount: 2))
+        #expect(!matcher.isExcluded(bundleId: nil, hasWindows: false, displayCount: 2))
+        #expect(matcher.isExcluded(bundleId: "com.Apple.Finder", hasWindows: false, displayCount: 2))
+        #expect(matcher.isExcluded(bundleId: "COM.PARALLELS.desktop", hasWindows: true, displayCount: 2))
+    }
+
+    @Test(arguments: [true, false]) func multipleDisplaysExclusionNeedsASecondDisplay(hasWindows: Bool) {
+        let matcher = ExclusionMatcher([.init(bundleId: "com.chat.*", when: .multipleDisplays)])
+        func isExcluded(_ displayCount: Int) -> Bool {
+            matcher.isExcluded(bundleId: "com.Chat.app", hasWindows: hasWindows, displayCount: displayCount)
+        }
+        #expect(!isExcluded(0))
+        #expect(!isExcluded(1))
+        #expect(isExcluded(2))
+        #expect(isExcluded(3))
+        #expect(!matcher.isExcluded(bundleId: "com.other", hasWindows: hasWindows, displayCount: 2))
     }
 }
